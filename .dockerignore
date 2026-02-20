@@ -1,0 +1,39 @@
+# Node modules
+**/node_modules
+**/npm-debug.log
+
+# Build artifacts
+**/build
+**/dist
+
+# Python cache
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.Python
+**/.pytest_cache
+
+# Virtual environments
+**/venv
+**/env
+**/.venv
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Other
+.env.local
+.env.*.local

@@ -1,0 +1,41 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+frontend/.env
+
+# AWS / deployment state
+.ec2-instance-id
+.ec2-public-ip
+
+# Large document files
+docs/
+example-documents/
+transcripts/
+
+# Frontend build artifacts
+frontend/node_modules/
+frontend/build/
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Playwright test artifacts
+.playwright-mcp/

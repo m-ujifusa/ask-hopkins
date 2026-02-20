@@ -1,0 +1,166 @@
+version: '3.8'
+
+# Consolidated Docker Compose for Hopkins GPT
+#
+# PRODUCTION (default):
+#   docker compose up -d --build
+#
+# LOCAL DEVELOPMENT (with hot reload):
+#   docker compose --profile dev up -d --build
+#
+# Environment variables needed in .env:
+#   ANTHROPIC_API_KEY=sk-ant-...
+#   OPENAI_API_KEY=sk-...
+
+services:
+  # Qdrant Vector Database (shared by both prod and dev)
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: hopkins-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    networks:
+      - hopkins-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  # ============ PRODUCTION SERVICES (run by default) ============
+
+  # Document Ingestion Service (Production)
+  ingestion:
+    build:
+      context: .
+      dockerfile: docker/ingestion.cpu.Dockerfile
+    container_name: hopkins-ingestion
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./docs:/docs:ro
+    networks:
+      - hopkins-network
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  # Orchestrator/RAG Service (Production)
+  orchestrator:
+    build:
+      context: .
+      dockerfile: docker/orchestrator.cpu.Dockerfile
+    container_name: hopkins-orchestrator
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    networks:
+      - hopkins-network
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  # Frontend with Nginx Proxy (Production - ports 80/443)
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: hopkins-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    environment:
+      - REACT_APP_API_URL=/api
+      - REACT_APP_INGESTION_URL=/ingest
+    networks:
+      - hopkins-network
+    depends_on:
+      - orchestrator
+      - ingestion
+    restart: unless-stopped
+
+  # ============ DEVELOPMENT SERVICES (run with --profile dev) ============
+
+  # Document Ingestion Service (Development - with hot reload)
+  ingestion-dev:
+    build:
+      context: .
+      dockerfile: docker/ingestion.Dockerfile
+    container_name: hopkins-ingestion-dev
+    profiles: ["dev"]
+    ports:
+      - "8001:8001"
+    environment:
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    volumes:
+      - ./ingestion:/app
+      - ./shared:/app/shared
+      - ./docs:/docs:ro
+    networks:
+      - hopkins-network
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  # Orchestrator/RAG Service (Development - with hot reload)
+  orchestrator-dev:
+    build:
+      context: .
+      dockerfile: docker/orchestrator.Dockerfile
+    container_name: hopkins-orchestrator-dev
+    profiles: ["dev"]
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+    volumes:
+      - ./orchestrator:/app
+      - ./shared:/app/shared
+    networks:
+      - hopkins-network
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  # Frontend (Development - port 3001, no SSL)
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: hopkins-frontend-dev
+    profiles: ["dev"]
+    ports:
+      - "3001:80"
+    environment:
+      - REACT_APP_API_URL=/api
+      - REACT_APP_INGESTION_URL=/ingest
+    networks:
+      - hopkins-network
+    depends_on:
+      - orchestrator-dev
+      - ingestion-dev
+    restart: unless-stopped
+
+networks:
+  hopkins-network:
+    driver: bridge
+
+volumes:
+  qdrant_storage:
+    driver: local
