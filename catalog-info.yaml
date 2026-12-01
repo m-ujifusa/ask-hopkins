@@ -1,4 +1,4 @@
-# Registers this repo in the Backstage software catalog.
+# Registers this repo in the Backstage software catalog; docs live in mkdocs.yml + docs/.
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
@@ -7,6 +7,8 @@ metadata:
   description: Retrieval-augmented generation app for searching and summarizing Hopkins, MN city documents and meetings.
   annotations:
     github.com/project-slug: m-ujifusa/ask-hopkins
+    # Docs are built from mkdocs.yml + docs/ next to this file (specs/techdocs.md).
+    backstage.io/techdocs-ref: dir:.
   tags: [python, rag]
   links:
     # No workflow yet: points at the Actions tab. Replace with the deploy workflow when one exists.

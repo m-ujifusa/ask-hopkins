@@ -1,0 +1,10 @@
+# TechDocs for ask-hopkins. Copy to the repo root together with docs/. See docs/onboarding-a-repo.md.
+site_name: Ask Hopkins
+site_description: Docs for ask-hopkins
+repo_url: https://github.com/m-ujifusa/ask-hopkins
+edit_uri: edit/HEAD/docs/
+nav:
+  - Overview: index.md
+  - Architecture: architecture.md
+plugins:
+  - techdocs-core
