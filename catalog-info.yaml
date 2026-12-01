@@ -1,0 +1,20 @@
+# Registers this repo in the Backstage software catalog.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ask-hopkins
+  title: Ask Hopkins
+  description: Retrieval-augmented generation app for searching and summarizing Hopkins, MN city documents and meetings.
+  annotations:
+    github.com/project-slug: m-ujifusa/ask-hopkins
+  tags: [python, rag]
+  links:
+    # No workflow yet: points at the Actions tab. Replace with the deploy workflow when one exists.
+    - url: https://github.com/m-ujifusa/ask-hopkins/actions
+      title: GitHub Actions
+      icon: github
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:team-data
+  system: ai-insights
